@@ -1,8 +1,9 @@
 # Gradio dashboard
 
-Run from the repository root:
+Run from the repository root. First decompress the included summary table:
 
 ```bash
+gzip -dk results/summary_metrics.csv.gz
 pip install -r dashboard/requirements.txt
 python dashboard/app.py
 ```
