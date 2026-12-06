@@ -3,13 +3,11 @@
 Run from the repository root:
     streamlit run dashboard/streamlit_app.py
 
-The metric tabs aggregate the validated raw CSV. The Inspection
-tab provides image preview; inference is intentionally disabled unless a compatible
-demo checkpoint and the optional PyTorch/Anomalib stack are supplied.
+The metric tabs aggregate the validated raw CSV. The Inspection tab runs PatchCore
+when the matching bottle checkpoint is uploaded by the user.
 """
 from __future__ import annotations
 
-import gzip
 import io
 from pathlib import Path
 
