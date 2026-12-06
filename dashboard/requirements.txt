@@ -1,0 +1,9 @@
+# Dashboard (metric tabs need only gradio + pandas + matplotlib; Inspection also needs torch + anomalib)
+gradio>=6
+pandas
+matplotlib
+numpy
+pillow
+torch
+torchvision
+anomalib>=2.2,<2.3
