@@ -14,14 +14,19 @@ TEXT = {
     "English": {
         "main_title": "Industrial Visual Anomaly Detection",
         "main_desc": (
-            "Research dashboard based on MVTec AD metrics. "
-            "Image inspection uses a lightweight PatchCore demo checkpoint for the bottle category."
+            "Research dashboard based on MVTec AD experiment metrics. "
+            "The inspection tab currently provides image preview only."
         ),
         "inspection_title": "Image Inspection",
         "inspection_desc": (
-            "Upload an image or select a real MVTec AD bottle test image. "
-            "The demo PatchCore checkpoint is used for inference."
+            "Upload an image to preview it. Model inference is not enabled in this public deployment."
         ),
+        "inference_unavailable": (
+            "Image upload and preview are available. Automatic anomaly detection is not enabled: "
+            "the compatible trained checkpoint and private MVTec training data are not included in this deployment."
+        ),
+        "preview_only": "Image loaded successfully. This deployment currently shows a preview; it does not calculate an anomaly map or prediction.",
+        "image_error": "Could not open this image",
         "comparison_title": "Model Comparison",
         "comparison_desc": "Compare PatchCore and PaDiM using image-level and pixel-level metrics.",
         "robustness_title": "Robustness Analysis",
@@ -59,15 +64,20 @@ TEXT = {
     "Русский": {
         "main_title": "Обнаружение визуальных аномалий",
         "main_desc": (
-            "Исследовательская панель на основе метрик MVTec AD. "
-            "Проверка изображений выполняется облегчённой демонстрационной моделью PatchCore "
-            "для категории bottle."
+            "Исследовательская панель на основе экспериментальных метрик MVTec AD. "
+            "На вкладке проверки сейчас доступен только просмотр загруженного изображения."
         ),
         "inspection_title": "Проверка изображения",
         "inspection_desc": (
-            "Загрузите изображение или выберите реальное тестовое изображение "
-            "MVTec AD из категории bottle. Используется демонстрационный checkpoint PatchCore."
+            "Загрузите изображение для просмотра. Автоматическое обнаружение аномалий "
+            "в текущей публичной версии приложения пока не подключено."
         ),
+        "inference_unavailable": (
+            "Загрузка и просмотр изображения доступны. Автоматический анализ аномалий пока не подключён: "
+            "в этой облачной версии нет совместимого обученного checkpoint и приватных обучающих данных MVTec."
+        ),
+        "preview_only": "Изображение успешно загружено. Сейчас доступен только просмотр — карта аномалий и предсказание не рассчитываются.",
+        "image_error": "Не удалось открыть изображение",
         "comparison_title": "Сравнение моделей",
         "comparison_desc": "Сравнение PatchCore и PaDiM по метрикам на уровне изображения и пикселей.",
         "robustness_title": "Анализ устойчивости",
