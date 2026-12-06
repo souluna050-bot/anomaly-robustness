@@ -29,13 +29,10 @@ and do not require a model checkpoint.
 
 ### Image inspection requirements and limitations
 
-To run image inference in the hosted **Inspection** tab, upload both:
-- an image file (png, jpg, jpeg, bmp, webp, tif, or tiff);
-- the demo model checkpoint (.ckpt).
-
-The demo checkpoint is **not included** in this public repository. It is excluded by
-.gitignore. Until a checkpoint is configured or uploaded, the Inspection tab can
-preview an image but cannot run model inference.
+To run image inference in the hosted **Inspection** tab, upload an image file
+(png, jpg, jpeg, bmp, webp, tif, or tiff). The compatible demo checkpoint
+(model.ckpt) is bundled in this public repository and loaded automatically;
+no separate checkpoint upload is needed.
 
 The demo checkpoint was trained for the **MVTec AD bottle category only**. It uses
 ResNet-18, layers layer2 and layer3, a 0.1% coreset sampling ratio, and 9 nearest
