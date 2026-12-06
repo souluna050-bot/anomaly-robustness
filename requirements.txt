@@ -1,0 +1,8 @@
+# Colab/Kaggle already ship torch + CUDA; do not reinstall torch there.
+anomalib>=2.2,<2.3
+datasets
+pandas
+matplotlib
+pillow
+numpy
+pytest
