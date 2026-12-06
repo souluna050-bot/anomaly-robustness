@@ -1,0 +1,39 @@
+name: Restore supplementary project files
+
+on:
+  push:
+    paths:
+      - "supplementary_project_files.zip"
+      - ".github/workflows/restore-supplementary.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract project files
+        run: |
+          python - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import PurePosixPath
+          archive = "supplementary_project_files.zip"
+          with ZipFile(archive) as z:
+              for item in z.infolist():
+                  path = PurePosixPath(item.filename)
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit(f"Unsafe archive path: {item.filename}")
+              z.extractall(".")
+          PY
+      - name: Commit restored files
+        run: |
+          rm supplementary_project_files.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add notebooks docs scripts tests results
+          if ! git diff --cached --quiet; then
+            git commit -m "Restore notebook, tests, audit and raw result exports"
+            git push
+          fi
