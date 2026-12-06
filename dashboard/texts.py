@@ -22,8 +22,8 @@ TEXT = {
             "Upload an image to preview it. Model inference is not enabled in this public deployment."
         ),
         "inference_unavailable": (
-            "Image upload and preview are available. Automatic anomaly detection is not enabled: "
-            "the compatible trained checkpoint and private MVTec training data are not included in this deployment."
+            "Upload your PatchCore bottle checkpoint (.ckpt) below to run anomaly detection. "
+            "The checkpoint is not bundled in the public repository."
         ),
         "preview_only": "Image loaded successfully. This deployment currently shows a preview; it does not calculate an anomaly map or prediction.",
         "image_error": "Could not open this image",
@@ -77,8 +77,8 @@ TEXT = {
             "в текущей публичной версии приложения пока не подключено."
         ),
         "inference_unavailable": (
-            "Загрузка и просмотр изображения доступны. Автоматический анализ аномалий пока не подключён: "
-            "в этой облачной версии нет совместимого обученного checkpoint и приватных обучающих данных MVTec."
+            "Чтобы запустить обнаружение аномалий, загрузите ниже checkpoint PatchCore для bottle (.ckpt). "
+            "Сам файл модели не хранится в публичном репозитории."
         ),
         "preview_only": "Изображение успешно загружено. Сейчас доступен только просмотр — карта аномалий и предсказание не рассчитываются.",
         "image_error": "Не удалось открыть изображение",
