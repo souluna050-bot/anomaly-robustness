@@ -37,7 +37,7 @@ def load_summary() -> pd.DataFrame:
     raw = plots.load_csv(raw_path)
     # Few-shot/robustness replicate conditions carry a data-seed suffix (_d0.._d2).
     # Drop it so the three runs are aggregated into one condition, as in the audit.
-    raw["condition"] = raw["condition"].astype(str).str.replace(r"_d\\d+$", "", regex=True)
+    raw["condition"] = raw["condition"].astype(str).str.replace(r"_d\d+$", "", regex=True)
     group_cols = ["stage", "model", "category", "condition", "n_shot", "coreset_ratio"]
     metric_cols = ["image_AUROC", "pixel_AUROC", "image_F1Score", "pixel_F1Score"]
     summary = (
@@ -68,8 +68,17 @@ except Exception as exc:
 
 language = st.sidebar.selectbox("Language / Язык", ["English", "Русский"])
 t = TEXT[language]
-categories = ["All"] + sorted(summary_df["category"].dropna().unique().tolist())
-models = ["All"] + sorted(summary_df["model"].dropna().unique().tolist())
+def choices_for(stage: str, column: str) -> list[str]:
+    values = stage_data = summary_df.loc[summary_df["stage"] == stage, column].dropna().unique().tolist()
+    return ["All"] + sorted(values)
+
+comparison_categories = choices_for("repro", "category")
+robust_categories = choices_for("robust", "category")
+robust_models = choices_for("robust", "model")
+fewshot_categories = choices_for("fewshot", "category")
+fewshot_models = choices_for("fewshot", "model")
+coreset_categories = choices_for("coreset", "category")
+coreset_models = choices_for("coreset", "model")
 corruptions = ["All"] + plots.corruption_names(summary_df)
 metrics = list(METRICS)
 
@@ -89,23 +98,20 @@ tabs = st.tabs([
 with tabs[0]:
     st.header(t["inspection_title"])
     st.write(t["inspection_desc"])
-    st.info(
-        t["no_samples"] if language == "Русский"
-        else "Hosted image preview is available. Model inference requires the private "
-             "MVTec bottle test data and a compatible PatchCore checkpoint, neither "
-             "of which is distributed in this public repository."
-    )
+    st.info(t["inference_unavailable"])
     uploaded = st.file_uploader(
-        t["upload"], type=["png", "jpg", "jpeg", "bmp"], key="inspection_upload"
+        t["upload"], type=["png", "jpg", "jpeg", "bmp", "webp", "tif", "tiff"],
+        key="inspection_upload"
     )
     if uploaded is not None:
-        image = Image.open(uploaded).convert("RGB")
-        st.image(image, caption=t["upload"], use_container_width=True)
-        st.caption(
-            "Инференс не включён в публичную облачную сборку."
-            if language == "Русский"
-            else "Inference is not enabled in the public cloud build."
-        )
+        try:
+            image = Image.open(uploaded)
+            image.load()
+            image = image.convert("RGB")
+            st.image(image, caption=t["upload"], use_container_width=True)
+            st.caption(t["preview_only"])
+        except Exception as exc:
+            st.error(f"{t['image_error']}: {exc}")
 
 # 2. Model comparison
 with tabs[1]:
@@ -113,7 +119,7 @@ with tabs[1]:
     st.write(t["comparison_desc"])
     c1, c2 = st.columns(2)
     with c1:
-        category = st.selectbox(t["category"], categories, key="comparison_category")
+        category = st.selectbox(t["category"], comparison_categories, key="comparison_category")
     with c2:
         metric = st.selectbox(t["metric"], metrics, key="comparison_metric")
     fig, table = plots.comparison_results(summary_df, category, metric, language)
@@ -126,9 +132,9 @@ with tabs[2]:
     st.write(t["robustness_desc"])
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        category = st.selectbox(t["category"], categories, key="robustness_category")
+        category = st.selectbox(t["category"], robust_categories, key="robustness_category")
     with c2:
-        model = st.selectbox(t["model"], models, key="robustness_model")
+        model = st.selectbox(t["model"], robust_models, key="robustness_model")
     with c3:
         corruption = st.selectbox(t["corruption"], corruptions, key="robustness_corruption")
     with c4:
@@ -145,9 +151,9 @@ with tabs[3]:
     st.write(t["fewshot_desc"])
     c1, c2, c3 = st.columns(3)
     with c1:
-        category = st.selectbox(t["category"], categories, key="fewshot_category")
+        category = st.selectbox(t["category"], fewshot_categories, key="fewshot_category")
     with c2:
-        model = st.selectbox(t["model"], models, key="fewshot_model")
+        model = st.selectbox(t["model"], fewshot_models, key="fewshot_model")
     with c3:
         metric = st.selectbox(t["metric"], metrics, key="fewshot_metric")
     fig, table = plots.fewshot_results(summary_df, category, model, metric, language)
@@ -160,9 +166,9 @@ with tabs[4]:
     st.write(t["coreset_desc"])
     c1, c2, c3 = st.columns(3)
     with c1:
-        category = st.selectbox(t["category"], categories, key="coreset_category")
+        category = st.selectbox(t["category"], coreset_categories, key="coreset_category")
     with c2:
-        model = st.selectbox(t["model"], models, key="coreset_model")
+        model = st.selectbox(t["model"], coreset_models, key="coreset_model")
     with c3:
         metric = st.selectbox(t["metric"], metrics, key="coreset_metric")
     fig, table = plots.coreset_results(summary_df, category, model, metric, language)
