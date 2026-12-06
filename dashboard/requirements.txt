@@ -1,8 +1,9 @@
-# Lightweight dependencies for the Streamlit Community Cloud dashboard.
-# Install only the dashboard stack; the research/experiment dependencies remain
-# in the repository-root requirements.txt.
-streamlit>=1.38
+# Streamlit dashboard and PatchCore image inference (CPU)
+streamlit>=1.38,<2
 pandas
 matplotlib
 numpy
 pillow
+torch==2.9.1
+torchvision==0.24.1
+anomalib>=2.2,<2.3
