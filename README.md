@@ -10,7 +10,7 @@ Research questions and protocol: [`docs/research_plan.md`](docs/research_plan.md
 ## Repository contents
 
 - `anomrob/` — experiment pipeline, data handling, corruptions, aggregation, reports.
-- `dashboard/` — bilingual Gradio dashboard and plotting/text modules.
+- `dashboard/` — bilingual Gradio and Streamlit dashboards, plus shared plotting/text modules.
 - `notebooks/01_experiments_colab.ipynb` — Colab experiment notebook.
 - `results/raw_metrics.csv` — per-run metric exports.
 - `results/summary_metrics.csv.gz` — aggregated metrics; decompress before running the dashboard.
@@ -64,6 +64,8 @@ First decompress the summary CSV as shown above, then run:
 pip install -r dashboard/requirements.txt
 python dashboard/app.py
 ```
+
+For free hosting on Streamlit Community Cloud, choose branch `main` and main file path `dashboard/streamlit_app.py`. The Streamlit version uses the lightweight dependencies in `dashboard/requirements.txt` and provides the same five tabs for result exploration. Its Inspection tab supports image preview; model inference is not enabled in the hosted version because the dataset and demo checkpoint are not included.
 
 The five tabs cover image inspection, model comparison, robustness, few-shot, and coreset.
 The four metric-analysis tabs use the included CSV table.
