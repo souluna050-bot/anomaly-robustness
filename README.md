@@ -1,21 +1,35 @@
 # Anomaly Robustness: PatchCore and PaDiM on MVTec AD
 
 A reproduction and robustness study of industrial visual anomaly detection using
-[Anomalib](https://github.com/open-edge-platform/anomalib). The repository contains
-experiment code, notebooks, tests, result tables, an independent results audit, and a
-bilingual Gradio dashboard.
+[Anomalib](https://github.com/open-edge-platform/anomalib). This repository includes
+the experiment pipeline, a bilingual Gradio dashboard, result exports, audit material,
+tests, and a Colab notebook.
 
-Research questions and the pre-registered protocol are described in
-[`docs/research_plan.md`](docs/research_plan.md).
+Research questions and protocol: [`docs/research_plan.md`](docs/research_plan.md).
+
+## First: restore the supplementary files
+
+Some larger text/data files are kept together in
+[`supplementary_project_files.zip`](supplementary_project_files.zip). Download it and
+extract it into the repository root to restore the notebook, tests, audit script,
+raw result CSV, run metadata, and validation report:
+
+```bash
+unzip -o supplementary_project_files.zip -d .
+```
+
+The aggregated dashboard table is stored separately as `results/summary_metrics.csv.gz`.
+Before launching the dashboard, decompress it:
+
+```bash
+gzip -dk results/summary_metrics.csv.gz
+```
 
 ## Current results
 
-The archived result tables contain:
-
-- **735 raw metric rows** and **245 aggregated rows** across four experiment stages.
-- **285 completed run records** in `results/run_metadata.csv`.
-- **15 MVTec AD categories** in the reproduction stage.
-- **5 categories** in the robustness, few-shot, and coreset studies.
+The experiment exports contain 735 raw metric rows, 245 aggregated rows, and 285 run
+metadata records across four stages. The reproduction stage covers all 15 MVTec AD
+categories; robustness, few-shot, and coreset studies use five categories.
 
 Headline means across categories and seeds:
 
@@ -24,60 +38,54 @@ Headline means across categories and seeds:
 | PaDiM | 0.8864 | 0.9609 |
 | PatchCore | 0.9823 | 0.9801 |
 
-The full tables and caveats are in [`docs/results_audit.md`](docs/results_audit.md).
-The audit recomputes the summary values from the raw CSV and matches all 245 groups
-(with differences at floating-point rounding level).
+The independent audit matches all 245 aggregated groups to recomputation from raw
+results within floating-point rounding error.
 
-**Important limitations:** seed is confounded with the PyTorch build, six runs have no
-GPU metadata (CPU fallback), image F1 becomes degenerate for many corrupted runs, and
-the recorded peak-GPU-memory column is not reliable for memory-bank comparisons.
-Use AUROC as the main corruption metric and do not make memory claims from that column.
-See the audit for details.
+**Important limitations:** seed is confounded with the PyTorch build; six runs have no
+GPU metadata (CPU fallback); image F1 is degenerate for many corrupted runs; and the
+recorded peak-GPU-memory column is not reliable for memory-bank comparisons. Use AUROC
+as the main corruption metric and do not make memory claims from that column.
 
 ## Repository layout
 
 ```text
 anomrob/                 Experiment pipeline, data, corruptions, aggregation, reports
-notebooks/               Colab experiment notebooks (quick workflow and detailed run)
-tests/                   CPU-side tests
-scripts/                 Result audit and MVTec bottle download helper
-results/                 Raw/summary metric CSVs and run metadata
 dashboard/               Bilingual Gradio dashboard and plotting/text modules
-docs/                    Research plan, audit, and dashboard figures
+docs/                    Research plan and audit (audit restored from supplementary ZIP)
+results/                 Summary metrics (compressed) and raw exports in supplementary ZIP
+scripts/                 MVTec bottle download helper (audit script in supplementary ZIP)
+notebooks/               Colab notebook in supplementary ZIP
+tests/                   CPU-side tests in supplementary ZIP
 ```
 
-The per-run JSON artifacts are not included in this archive; `results/raw/` is kept
-with a `.gitkeep` placeholder. The CSV exports and run metadata are included.
-
 ## Run tests
+
+After extracting the supplementary ZIP:
 
 ```bash
 pip install -r requirements.txt
 pytest -q
 ```
 
-The test suite was run when preparing this repository: **33 tests passed**.
+The included CPU-side suite passed: **33 tests**.
 
 ## Run the dashboard
 
-Install the dashboard dependencies and launch from the repository root:
+After decompressing the summary CSV:
 
 ```bash
 pip install -r dashboard/requirements.txt
 python dashboard/app.py
 ```
 
-The dashboard has five tabs: image inspection, model comparison, robustness, few-shot,
-and coreset. The four metric-analysis tabs use the included CSV files.
+The five tabs cover image inspection, model comparison, robustness, few-shot, and coreset.
+The four metric-analysis tabs use the included CSV table.
 
-The Inspection tab additionally requires:
-- the MVTec AD `bottle` test images under `data/native/bottle/test/`;
-- the demo checkpoint at
-  `dashboard/checkpoints/patchcore_bottle_demo.ckpt`.
-
-Neither the dataset nor the checkpoint is included in this public repository. The
-checkpoint is intentionally excluded by `.gitignore`; place your own compatible
-checkpoint at the path above. The lightweight demo checkpoint is separate from the
+The Inspection tab additionally requires MVTec AD bottle test images under
+`data/native/bottle/test/` and a compatible demo checkpoint at
+`dashboard/checkpoints/patchcore_bottle_demo.ckpt`. Neither the dataset nor checkpoint
+is included in this public repository. The checkpoint is excluded by `.gitignore`.
+The demo checkpoint uses a lighter ResNet-18 configuration and is separate from the
 WideResNet-50 PatchCore configuration used for the experiment tables.
 
 To create a public Gradio share link, set `AD_SHARE=1` before launching. Do not use
@@ -85,10 +93,8 @@ that option for private images or sensitive data.
 
 ## Re-run experiments
 
-Open `notebooks/01_experiments_colab.ipynb` in Google Colab and follow the cells.
-The detailed notebook is also included as
-[`notebooks/01_experiments_colab_detailed.ipynb`](notebooks/01_experiments_colab_detailed.ipynb).
-The pipeline supports resumable runs and the result audit can be regenerated with:
+Open `notebooks/01_experiments_colab.ipynb` in Google Colab after extracting the
+supplementary ZIP. The audit can be regenerated with:
 
 ```bash
 python scripts/audit_results.py --results results --out docs/results_audit.md
