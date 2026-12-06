@@ -4,7 +4,7 @@ Run from the repository root:
     streamlit run dashboard/streamlit_app.py
 
 The metric tabs aggregate the validated raw CSV. The Inspection tab runs PatchCore
-when the matching bottle checkpoint is uploaded by the user.
+using the bundled bottle checkpoint.
 """
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ except ImportError:
 
 REPO = Path(__file__).resolve().parents[1]
 RESULTS_DIR = REPO / "results"
+CHECKPOINT_PATH = REPO / "model.ckpt"
 
 
 @st.cache_resource(show_spinner=False)
@@ -44,6 +45,14 @@ def load_patchcore(checkpoint_bytes: bytes):
     model.load_state_dict(checkpoint["state_dict"], strict=True)
     model.eval()
     return model
+
+
+@st.cache_resource(show_spinner=False)
+def load_demo_patchcore():
+    """Load the bundled bottle checkpoint; users only need to upload an image."""
+    if not CHECKPOINT_PATH.is_file():
+        raise FileNotFoundError(f"Demo checkpoint not found: {CHECKPOINT_PATH}")
+    return load_patchcore(CHECKPOINT_PATH.read_bytes())
 
 
 @st.cache_data
@@ -112,18 +121,14 @@ tabs = st.tabs([
     "5 · " + t["coreset_title"],
 ])
 
-# 1. Inspection: safe lightweight preview; the public repo intentionally excludes
-# the MVTec dataset and checkpoint, so hosted inference is not assumed to exist.
+# 1. Inspection: run inference with the bundled bottle-only demo checkpoint.
 with tabs[0]:
     st.header(t["inspection_title"])
     st.write(t["inspection_desc"])
-    st.info(t["inference_unavailable"])
+    st.info(t["checkpoint_auto"])
     uploaded = st.file_uploader(
         t["upload"], type=["png", "jpg", "jpeg", "bmp", "webp", "tif", "tiff"],
         key="inspection_upload"
-    )
-    checkpoint_file = st.file_uploader(
-        t["checkpoint_upload"], type=["ckpt"], key="inspection_checkpoint"
     )
     if uploaded is not None:
         try:
@@ -131,43 +136,40 @@ with tabs[0]:
             image.load()
             image = image.convert("RGB")
             st.image(image, caption=t["upload"], use_container_width=True)
-            if checkpoint_file is None:
-                st.warning(t["checkpoint_missing"])
-            else:
-                if st.button(t["inspect"], type="primary", key="run_inspection"):
-                    with st.spinner(t["inference_running"]):
-                        model = load_patchcore(checkpoint_file.getvalue())
-                        import torch
-                        from torchvision.transforms.functional import to_tensor
-                        with torch.inference_mode():
-                            result = model(to_tensor(image).unsqueeze(0))
-                        score = float(result.pred_score[0].detach().cpu())
-                        is_anomaly = bool(result.pred_label[0].detach().cpu())
-                        amap = result.anomaly_map[0, 0].detach().cpu().numpy()
-                        width, height = image.size
-                        map_img = Image.fromarray(
-                            np.uint8(np.clip(amap, 0, 1) * 255)
-                        ).resize((width, height), Image.Resampling.BILINEAR)
-                        map_arr = np.asarray(map_img)
-                        fig, ax = plt.subplots(figsize=(6, 5))
-                        im = ax.imshow(map_arr, cmap="jet", vmin=0, vmax=255)
-                        ax.set_title(t["map"])
-                        ax.axis("off")
-                        fig.colorbar(im, ax=ax, fraction=0.046).set_ticks([0, 128, 255])
-                        fig.tight_layout()
-                        heat = plt.get_cmap("jet")(map_arr.astype(np.float32) / 255.0)[..., :3] * 255
-                        overlay = (0.55 * np.asarray(image).astype(np.float32) + 0.45 * heat).clip(0, 255).astype(np.uint8)
-                    st.subheader(t["report"])
-                    st.metric(t["score"], f"{score:.6f}")
-                    st.write(f"**{t['prediction']}:** {t['anomaly'] if is_anomaly else t['normal']}")
-                    st.write(f"**{t['dimensions']}:** {width} × {height}")
-                    st.warning(t["warning_category"])
-                    st.caption(t["score_note"])
-                    left, right = st.columns(2)
-                    with left:
-                        st.pyplot(fig, use_container_width=True)
-                    with right:
-                        st.image(overlay, caption=t["overlay"], use_container_width=True)
+            if st.button(t["inspect"], type="primary", key="run_inspection"):
+                with st.spinner(t["inference_running"]):
+                    model = load_demo_patchcore()
+                    import torch
+                    from torchvision.transforms.functional import to_tensor
+                    with torch.inference_mode():
+                        result = model(to_tensor(image).unsqueeze(0))
+                    score = float(result.pred_score[0].detach().cpu())
+                    is_anomaly = bool(result.pred_label[0].detach().cpu())
+                    amap = result.anomaly_map[0, 0].detach().cpu().numpy()
+                    width, height = image.size
+                    map_img = Image.fromarray(
+                        np.uint8(np.clip(amap, 0, 1) * 255)
+                    ).resize((width, height), Image.Resampling.BILINEAR)
+                    map_arr = np.asarray(map_img)
+                    fig, ax = plt.subplots(figsize=(6, 5))
+                    im = ax.imshow(map_arr, cmap="jet", vmin=0, vmax=255)
+                    ax.set_title(t["map"])
+                    ax.axis("off")
+                    fig.colorbar(im, ax=ax, fraction=0.046).set_ticks([0, 128, 255])
+                    fig.tight_layout()
+                    heat = plt.get_cmap("jet")(map_arr.astype(np.float32) / 255.0)[..., :3] * 255
+                    overlay = (0.55 * np.asarray(image).astype(np.float32) + 0.45 * heat).clip(0, 255).astype(np.uint8)
+                st.subheader(t["report"])
+                st.metric(t["score"], f"{score:.6f}")
+                st.write(f"**{t['prediction']}:** {t['anomaly'] if is_anomaly else t['normal']}")
+                st.write(f"**{t['dimensions']}:** {width} × {height}")
+                st.warning(t["warning_category"])
+                st.caption(t["score_note"])
+                left, right = st.columns(2)
+                with left:
+                    st.pyplot(fig, use_container_width=True)
+                with right:
+                    st.image(overlay, caption=t["overlay"], use_container_width=True)
         except Exception as exc:
             st.error(f"{t['image_error']}: {type(exc).__name__}: {exc}")
 
