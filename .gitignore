@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+datasets/
+variants/
+anomalib_runs/
+results/all_runs.csv
+*.ckpt
+data/
+.env
