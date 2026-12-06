@@ -3,23 +3,24 @@
 A reproduction and robustness study of industrial visual anomaly detection using
 [Anomalib](https://github.com/open-edge-platform/anomalib). This repository includes
 the experiment pipeline, a bilingual Gradio dashboard, result exports, audit material,
-tests, and a Colab notebook.
+tests, figures, and a Colab notebook.
 
 Research questions and protocol: [`docs/research_plan.md`](docs/research_plan.md).
 
-## First: restore the supplementary files
+## Repository contents
 
-Some larger text/data files are kept together in
-[`supplementary_project_files.zip`](supplementary_project_files.zip). Download it and
-extract it into the repository root to restore the notebook, tests, audit script,
-raw result CSV, run metadata, and validation report:
+- `anomrob/` — experiment pipeline, data handling, corruptions, aggregation, reports.
+- `dashboard/` — bilingual Gradio dashboard and plotting/text modules.
+- `notebooks/01_experiments_colab.ipynb` — Colab experiment notebook.
+- `results/raw_metrics.csv` — per-run metric exports.
+- `results/summary_metrics.csv.gz` — aggregated metrics; decompress before running the dashboard.
+- `results/run_metadata.csv` — run configuration and execution metadata.
+- `results/validation_report.txt` and `docs/results_audit.md` — validation and audit.
+- `docs/figures/` — dashboard and analysis screenshots.
+- `scripts/audit_results.py` — reproducible result audit.
+- `tests/` — CPU-side tests.
 
-```bash
-unzip -o supplementary_project_files.zip -d .
-```
-
-The aggregated dashboard table is stored separately as `results/summary_metrics.csv.gz`.
-Before launching the dashboard, decompress it:
+To decompress the summary table:
 
 ```bash
 gzip -dk results/summary_metrics.csv.gz
@@ -46,21 +47,7 @@ GPU metadata (CPU fallback); image F1 is degenerate for many corrupted runs; and
 recorded peak-GPU-memory column is not reliable for memory-bank comparisons. Use AUROC
 as the main corruption metric and do not make memory claims from that column.
 
-## Repository layout
-
-```text
-anomrob/                 Experiment pipeline, data, corruptions, aggregation, reports
-dashboard/               Bilingual Gradio dashboard and plotting/text modules
-docs/                    Research plan and audit (audit restored from supplementary ZIP)
-results/                 Summary metrics (compressed) and raw exports in supplementary ZIP
-scripts/                 MVTec bottle download helper (audit script in supplementary ZIP)
-notebooks/               Colab notebook in supplementary ZIP
-tests/                   CPU-side tests in supplementary ZIP
-```
-
 ## Run tests
-
-After extracting the supplementary ZIP:
 
 ```bash
 pip install -r requirements.txt
@@ -71,7 +58,7 @@ The included CPU-side suite passed: **33 tests**.
 
 ## Run the dashboard
 
-After decompressing the summary CSV:
+First decompress the summary CSV as shown above, then run:
 
 ```bash
 pip install -r dashboard/requirements.txt
@@ -91,10 +78,10 @@ WideResNet-50 PatchCore configuration used for the experiment tables.
 To create a public Gradio share link, set `AD_SHARE=1` before launching. Do not use
 that option for private images or sensitive data.
 
-## Re-run experiments
+## Re-run experiments and audit
 
-Open `notebooks/01_experiments_colab.ipynb` in Google Colab after extracting the
-supplementary ZIP. The audit can be regenerated with:
+Open `notebooks/01_experiments_colab.ipynb` in Google Colab. The audit can be
+regenerated with:
 
 ```bash
 python scripts/audit_results.py --results results --out docs/results_audit.md
