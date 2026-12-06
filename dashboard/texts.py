@@ -15,15 +15,14 @@ TEXT = {
         "main_title": "Industrial Visual Anomaly Detection",
         "main_desc": (
             "Research dashboard based on MVTec AD experiment metrics. "
-            "The inspection tab currently provides image preview only."
+            "The inspection tab runs anomaly detection with the bundled bottle demo model."
         ),
         "inspection_title": "Image Inspection",
         "inspection_desc": (
-            "Upload an image to preview it. Model inference is not enabled in this public deployment."
+            "Upload an image to run anomaly detection with the bundled PatchCore bottle model."
         ),
-        "inference_unavailable": (
-            "Upload your PatchCore bottle checkpoint (.ckpt) below to run anomaly detection. "
-            "The checkpoint is not bundled in the public repository."
+        "checkpoint_auto": (
+            "The PatchCore bottle checkpoint is loaded automatically. Upload an image and run inspection."
         ),
         "preview_only": "Image loaded successfully. This deployment currently shows a preview; it does not calculate an anomaly map or prediction.",
         "image_error": "Could not open this image",
@@ -39,8 +38,8 @@ TEXT = {
         "sample": "MVTec bottle test sample",
         "load_sample": "Load selected sample",
         "upload": "Upload image",
-        "checkpoint_upload": "Upload PatchCore checkpoint (.ckpt)",
-        "checkpoint_missing": "To run anomaly detection, upload the PatchCore bottle checkpoint (.ckpt) used by the original demo.",
+        
+        
         "inspect": "Run inspection",
         "inference_running": "Running PatchCore inference…",
         "inspect": "Run inspection",
@@ -77,8 +76,7 @@ TEXT = {
             "в текущей публичной версии приложения пока не подключено."
         ),
         "inference_unavailable": (
-            "Чтобы запустить обнаружение аномалий, загрузите ниже checkpoint PatchCore для bottle (.ckpt). "
-            "Сам файл модели не хранится в публичном репозитории."
+            "Checkpoint PatchCore для категории bottle загружается автоматически. Загрузите изображение и запустите проверку."
         ),
         "preview_only": "Изображение успешно загружено. Сейчас доступен только просмотр — карта аномалий и предсказание не рассчитываются.",
         "image_error": "Не удалось открыть изображение",
@@ -94,8 +92,8 @@ TEXT = {
         "sample": "Тестовое изображение bottle из MVTec",
         "load_sample": "Загрузить выбранное изображение",
         "upload": "Загрузить изображение",
-        "checkpoint_upload": "Загрузить checkpoint PatchCore (.ckpt)",
-        "checkpoint_missing": "Для анализа загрузите checkpoint PatchCore для категории bottle (.ckpt), который использовался в прежней демонстрационной версии.",
+        
+        
         "inspect": "Проверить изображение",
         "inference_running": "Выполняется анализ PatchCore…",
         "inspect": "Проверить изображение",
