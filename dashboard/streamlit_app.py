@@ -29,19 +29,29 @@ RESULTS_DIR = REPO / "results"
 
 @st.cache_data
 def load_summary() -> pd.DataFrame:
-    candidates = [
-        RESULTS_DIR / "summary_metrics.csv",
-        RESULTS_DIR / "summary_metrics.csv.gz",
-    ]
-    for path in candidates:
-        if path.exists():
-            if path.suffix == ".gz":
-                with gzip.open(path, "rt", encoding="utf-8-sig") as handle:
-                    return pd.read_csv(handle)
-            return plots.load_csv(path)
-    raise FileNotFoundError(
-        "Could not find results/summary_metrics.csv or results/summary_metrics.csv.gz"
+    # Build the dashboard summary directly from the validated raw CSV. The
+    # repository's summary_metrics.csv.gz is currently not a valid gzip stream.
+    raw_path = RESULTS_DIR / "raw_metrics.csv"
+    if not raw_path.exists():
+        raise FileNotFoundError("Could not find results/raw_metrics.csv")
+    raw = plots.load_csv(raw_path)
+    # Few-shot/robustness replicate conditions carry a data-seed suffix (_d0.._d2).
+    # Drop it so the three runs are aggregated into one condition, as in the audit.
+    raw["condition"] = raw["condition"].astype(str).str.replace(r"_d\\d+$", "", regex=True)
+    group_cols = ["stage", "model", "category", "condition", "n_shot", "coreset_ratio"]
+    metric_cols = ["image_AUROC", "pixel_AUROC", "image_F1Score", "pixel_F1Score"]
+    summary = (
+        raw.groupby(group_cols, dropna=False)[metric_cols]
+        .agg(["mean", "std"])
+        .reset_index()
     )
+    summary.columns = [
+        "_".join(str(part) for part in col if part).rstrip("_")
+        if isinstance(col, tuple) else col
+        for col in summary.columns
+    ]
+    return summary
+
 
 
 st.set_page_config(
