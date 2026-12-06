@@ -3,7 +3,7 @@
 Run from the repository root:
     streamlit run dashboard/streamlit_app.py
 
-The metric tabs use the committed aggregated CSV (plain or gzip). The Inspection
+The metric tabs aggregate the validated raw CSV. The Inspection
 tab provides image preview; inference is intentionally disabled unless a compatible
 demo checkpoint and the optional PyTorch/Anomalib stack are supplied.
 """
@@ -69,7 +69,7 @@ except Exception as exc:
 language = st.sidebar.selectbox("Language / Язык", ["English", "Русский"])
 t = TEXT[language]
 def choices_for(stage: str, column: str) -> list[str]:
-    values = stage_data = summary_df.loc[summary_df["stage"] == stage, column].dropna().unique().tolist()
+    values = summary_df.loc[summary_df["stage"] == stage, column].dropna().unique().tolist()
     return ["All"] + sorted(values)
 
 comparison_categories = choices_for("repro", "category")
