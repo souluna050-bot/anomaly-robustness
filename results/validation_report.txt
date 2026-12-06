@@ -1,0 +1,84 @@
+ANOMALY ROBUSTNESS PROJECT
+CSV VALIDATION REPORT
+========================================
+
+Validation date:
+2026-12-05 15:57:31 UTC
+
+FILES
+----------------------------------------
+raw_metrics.csv:
+  Rows: 735
+  Columns: 12
+
+summary_metrics.csv:
+  Rows: 245
+  Columns: 14
+
+run_metadata.csv:
+  Rows: 285
+  Columns: 15
+
+DATA QUALITY
+----------------------------------------
+Duplicate rows:
+  RAW: 0
+  SUMMARY: 0
+  METADATA: 0
+
+Missing values in RAW metric columns:
+  image_AUROC: 0
+  pixel_AUROC: 0
+  image_F1Score: 0
+  pixel_F1Score: 0
+
+Metadata status:
+status
+complete    285
+
+RAW stage counts:
+stage
+robust     480
+fewshot    120
+repro       90
+coreset     45
+
+SUMMARY stage counts:
+stage
+robust     160
+fewshot     40
+repro       30
+coreset     15
+
+RAW-SUMMARY CONSISTENCY
+----------------------------------------
+Matched groups: 245
+Left-only groups: 0
+Right-only groups: 0
+Unmatched groups: 0
+
+Maximum absolute differences:
+
+  image_AUROC mean: 1.11022302463e-16
+  image_AUROC std: 9.93129189997e-17
+  pixel_AUROC mean: 1.11022302463e-16
+  pixel_AUROC std: 9.90960785652e-17
+  image_F1Score mean: 1.11022302463e-16
+  image_F1Score std: 9.97465998687e-17
+  pixel_F1Score mean: 9.71445146547e-17
+  pixel_F1Score std: 9.89876583479e-17
+
+FINAL RESULT
+----------------------------------------
+Group matching: PASS
+Metric consistency: PASS
+Overall validation: PASS
+
+NOTE
+----------------------------------------
+This report verifies internal CSV consistency.
+It does not independently validate the experimental
+protocol, dataset split, or absence of data leakage.
+
+Original CSV files were not modified.
+Publication copies were verified byte-for-byte.

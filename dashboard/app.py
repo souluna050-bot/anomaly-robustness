@@ -37,6 +37,7 @@ MODELS = sorted(summary_df["model"].dropna().unique().tolist())
 CORRUPTIONS = plots.corruption_names(summary_df)
 
 
+# ---------------------------------------------------------------- image samples
 def collect_bottle_samples() -> list[tuple[str, str]]:
     base = MVTEC_ROOT / CATEGORY_FOR_INFERENCE / "test"
     samples = []
@@ -52,6 +53,7 @@ IMAGE_SAMPLES = collect_bottle_samples()
 
 
 def default_sample() -> str | None:
+    """Start on a normal ('good') sample so the first screen is not a defect by default."""
     for label, _ in IMAGE_SAMPLES:
         if label.startswith("good /"):
             return label
@@ -68,6 +70,7 @@ def load_selected_sample(choice):
     return None
 
 
+# ---------------------------------------------------------------- PatchCore demo model
 _model = None
 
 
@@ -142,6 +145,7 @@ def run_inspection(image, lang):
         return f"**Error:** `{type(e).__name__}: {e}`", None, None
 
 
+# ---------------------------------------------------------------- UI
 def build_demo():
     """Build the Blocks UI. Returns (demo, i18n); i18n lists (component, update_fn) for the language switch.
     Outputs and returned updates are generated from the same list, so they cannot get out of step."""
@@ -187,6 +191,7 @@ def build_demo():
             inspect_button.click(run_inspection, inputs=[input_image, language],
                                  outputs=[report_output, map_output, overlay_output])
 
+        # ---- Model comparison
         with gr.Tab("2 · Model Comparison"):
             header(gr.Markdown(f"## {en['comparison_title']}\n\n{en['comparison_desc']}"), title_desc("comparison"))
             with gr.Row():
@@ -195,10 +200,11 @@ def build_demo():
             c_plot = gr.Plot()
             c_table = label(gr.Dataframe(label=en["table"], interactive=False, wrap=True), "table")
             c_in = [c_cat, c_met, language]
-            fn_c = lambda cat, met, lang: plots.comparison_results(summary_df, cat, met, lang)
+            fn_c = lambda cat, met, lang: plots.comparison_results(summary_df, cat, met, lang)  # noqa: E731
             for comp in (c_cat, c_met):
                 comp.change(fn_c, inputs=c_in, outputs=[c_plot, c_table])
 
+        # ---- Robustness
         with gr.Tab("3 · Robustness"):
             header(gr.Markdown(f"## {en['robustness_title']}\n\n{en['robustness_desc']}"), title_desc("robustness"))
             with gr.Row():
@@ -209,10 +215,11 @@ def build_demo():
             r_plot = gr.Plot()
             r_table = label(gr.Dataframe(label=en["table"], interactive=False, wrap=True), "table")
             r_in = [r_cat, r_mod, r_cor, r_met, language]
-            fn_r = lambda cat, mod, cor, met, lang: plots.robustness_results(summary_df, cat, mod, cor, met, lang)
+            fn_r = lambda cat, mod, cor, met, lang: plots.robustness_results(summary_df, cat, mod, cor, met, lang)  # noqa: E731
             for comp in (r_cat, r_mod, r_cor, r_met):
                 comp.change(fn_r, inputs=r_in, outputs=[r_plot, r_table])
 
+        # ---- Few-shot
         with gr.Tab("4 · Few-Shot"):
             header(gr.Markdown(f"## {en['fewshot_title']}\n\n{en['fewshot_desc']}"), title_desc("fewshot"))
             with gr.Row():
@@ -222,10 +229,11 @@ def build_demo():
             f_plot = gr.Plot()
             f_table = label(gr.Dataframe(label=en["table"], interactive=False, wrap=True), "table")
             f_in = [f_cat, f_mod, f_met, language]
-            fn_f = lambda cat, mod, met, lang: plots.fewshot_results(summary_df, cat, mod, met, lang)
+            fn_f = lambda cat, mod, met, lang: plots.fewshot_results(summary_df, cat, mod, met, lang)  # noqa: E731
             for comp in (f_cat, f_mod, f_met):
                 comp.change(fn_f, inputs=f_in, outputs=[f_plot, f_table])
 
+        # ---- Coreset
         with gr.Tab("5 · Coreset"):
             header(gr.Markdown(f"## {en['coreset_title']}\n\n{en['coreset_desc']}"), title_desc("coreset"))
             with gr.Row():
@@ -235,10 +243,11 @@ def build_demo():
             s_plot = gr.Plot()
             s_table = label(gr.Dataframe(label=en["table"], interactive=False, wrap=True), "table")
             s_in = [s_cat, s_mod, s_met, language]
-            fn_s = lambda cat, mod, met, lang: plots.coreset_results(summary_df, cat, mod, met, lang)
+            fn_s = lambda cat, mod, met, lang: plots.coreset_results(summary_df, cat, mod, met, lang)  # noqa: E731
             for comp in (s_cat, s_mod, s_met):
                 comp.change(fn_s, inputs=s_in, outputs=[s_plot, s_table])
 
+        # ---- language switch: updates come from the same registry as the outputs
         def update_language(lang):
             t = TEXT[lang]
             return [fn(t) for _, fn in i18n]
