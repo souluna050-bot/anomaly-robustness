@@ -1,116 +1,108 @@
 # Anomaly Robustness: PatchCore and PaDiM on MVTec AD
 
-**[Открыть работающий дашборд](https://anomaly-robustness.streamlit.app/)** · **[Исходный код на GitHub](https://github.com/souluna050-bot/anomaly-robustness)**
+**[Open the live Streamlit dashboard](https://anomaly-robustness.streamlit.app/)** · **[View the source code](https://github.com/souluna050-bot/anomaly-robustness)**
 
-Исследовательский проект по обнаружению визуальных аномалий в промышленных изображениях с использованием PatchCore и PaDiM на датасете MVTec AD. Репозиторий содержит код экспериментов, результаты, аудит, тесты, ноутбук Google Colab и интерактивный дашборд.
+A research project on visual anomaly detection in industrial images using PatchCore and PaDiM on the MVTec AD dataset. The repository includes the experimental pipeline, evaluation results, robustness studies, result audits, tests, a Google Colab notebook, and an interactive Streamlit dashboard.
 
-## Демонстрация для комиссии
+## Live demonstration
 
-Откройте [Streamlit-приложение](https://anomaly-robustness.streamlit.app/). Установка программ и регистрация не требуются.
+Open the [Streamlit application](https://anomaly-robustness.streamlit.app/). No local installation is required to use the hosted demo.
 
-В приложении пять вкладок:
+The application contains five tabs:
 
-1. **Inspection** — проверка изображения моделью PatchCore, оценка аномальности, карта аномалий и наложение.
-2. **Model Comparison** — сравнение PatchCore и PaDiM.
-3. **Robustness** — устойчивость к искажениям изображений.
-4. **Few-Shot** — результаты при разном количестве обучающих изображений.
-5. **Coreset** — влияние размера coreset.
+1. **Inspection** — run the PatchCore demo model on an uploaded image and view its prediction, anomaly score, anomaly map, and overlay.
+2. **Model Comparison** — compare PatchCore and PaDiM.
+3. **Robustness** — explore model performance under image corruptions.
+4. **Few-Shot** — examine performance with different numbers of training images.
+5. **Coreset** — explore the effect of coreset size.
 
-### Как комиссии проверить два подготовленных изображения
+### Sample images
 
-В репозитории есть отдельный набор демонстрационных изображений категории bottle:
+Two bottle-category examples are provided for trying the **Inspection** tab:
 
-- [Нормальное изображение — 007.png](dashboard/sample_images/normal/007.png)
-- [Изображение с аномалией — 010.png](dashboard/sample_images/anomaly/010.png)
-- [Описание набора на русском и английском](dashboard/sample_images/README_RU_EN.md)
+- [Normal image — 007.png](dashboard/sample_images/normal/007.png)
+- [Anomalous image — 010.png](dashboard/sample_images/anomaly/010.png)
+- [Sample image documentation](dashboard/sample_images/README.md)
 
-Порядок проверки:
+To use an example, open the image link, download the file, select **Inspection** in the hosted application, and upload the downloaded image. Repeat the process for the other example. Images are stored in the repository; the application does not load them automatically.
 
-1. Откройте приложение и перейдите во вкладку **Inspection**.
-2. Скачайте `007.png` или `010.png` по ссылкам выше на компьютер.
-3. Нажмите кнопку загрузки изображения в Inspection и выберите скачанный файл.
-4. Запустите анализ. Повторите действия для второго изображения.
-5. Сравните Prediction, Anomaly Score, Anomaly Map и Overlay.
+### Demo model and scope
 
-Изображения хранятся в GitHub как демонстрационные файлы; приложение не подставляет их автоматически. Комиссии следует загрузить каждый файл через Inspection.
+The Inspection tab uses a dedicated PatchCore checkpoint for the MVTec AD **bottle** category. The model was trained using normal bottle images and is not intended for other categories.
 
-### Модель и ограничения Inspection
+Demo configuration: ResNet-18 backbone, feature layers layer2 and layer3, coreset sampling ratio 0.1%, and 9 nearest neighbors. This configuration differs from the experimental configurations used in the result tables, which include WideResNet-50 and other coreset settings.
 
-Для Inspection используется демонстрационный PatchCore checkpoint категории **bottle**. Он обучен только на нормальных изображениях bottle и не предназначен для других категорий.
+The hosted application has its demo checkpoint configured; users do not need to upload a checkpoint. The MVTec AD dataset is not required to inspect an individual uploaded image.
 
-Конфигурация демонстрационной модели: ResNet-18, слои layer2 и layer3, coreset sampling ratio 0.1%, 9 ближайших соседей. Она отличается от конфигураций экспериментальных таблиц, где используются другие настройки, включая WideResNet-50 и coreset 10%.
+The anomaly score is a model score, not a probability. Predictions depend on the input image and the selected model configuration.
 
-Checkpoint подключён к опубликованному приложению; комиссии не нужно загружать его отдельно. Датасет MVTec AD для проверки отдельных изображений через веб-приложение также не требуется.
+## Repository structure
 
-Оценка модели — это нормализованный anomaly score, а не вероятность. Результат зависит от изображения и настроек модели.
+- `anomrob/` — experimental pipeline, data processing, image corruptions, and aggregation.
+- `dashboard/` — Streamlit application, supporting modules, and sample images.
+- `notebooks/01_experiments_colab.ipynb` — Google Colab notebook for running experiments.
+- `results/raw_metrics.csv` — per-run metrics.
+- `results/summary_metrics.csv.gz` — compressed summary metrics.
+- `results/run_metadata.csv` — run metadata.
+- `results/validation_report.txt`, `docs/results_audit.md` — validation report and results audit.
+- `docs/research_plan.md` — research plan.
+- `scripts/` — helper scripts, including the results audit.
+- `tests/` — automated tests.
 
-## Структура репозитория
+## Experimental results
 
-- `anomrob/` — код экспериментального конвейера, обработка данных, искажения и агрегация.
-- `dashboard/` — Streamlit-приложение, вспомогательные модули и демонстрационные изображения.
-- `notebooks/01_experiments_colab.ipynb` — ноутбук для запуска экспериментов в Google Colab.
-- `results/raw_metrics.csv` — метрики отдельных запусков.
-- `results/summary_metrics.csv.gz` — архив сводных метрик.
-- `results/run_metadata.csv` — метаданные запусков.
-- `results/validation_report.txt`, `docs/results_audit.md` — отчёт проверки и аудит результатов.
-- `docs/research_plan.md` — исследовательский план.
-- `scripts/` — вспомогательные скрипты, включая аудит результатов.
-- `tests/` — автоматические тесты.
+The exported results contain 735 raw metric rows, 245 aggregated rows, and 285 run-metadata records across four stages. The reproduction stage covers all 15 MVTec AD categories; the robustness, few-shot, and coreset studies use five categories.
 
-## Результаты экспериментов
+Mean reproduction-stage metrics across categories and seeds:
 
-Экспорты содержат 735 строк исходных метрик, 245 агрегированных строк и 285 записей метаданных по четырём этапам. Этап воспроизведения охватывает 15 категорий MVTec AD; исследования robustness, few-shot и coreset используют пять категорий.
-
-Средние значения этапа воспроизведения по категориям и seed:
-
-| Модель | Image AUROC | Pixel AUROC |
+| Model | Image AUROC | Pixel AUROC |
 |---|---:|---:|
 | PaDiM | 0.8864 | 0.9609 |
 | PatchCore | 0.9823 | 0.9801 |
 
-Независимый аудит сопоставляет все 245 агрегированных групп с пересчитанными значениями из исходных результатов с точностью до погрешности вычислений с плавающей точкой.
+The independent audit compares all 245 aggregated groups with values recalculated from the raw results, within floating-point tolerance.
 
-### Ограничения интерпретации
+### Interpretation notes and limitations
 
-- Seed связан с разными сборками PyTorch, поэтому разброс между seed включает влияние различий окружения.
-- В шести запусках отсутствуют сведения о GPU; их время выполнения нельзя напрямую сравнивать с GPU-запусками.
-- Image F1 для многих искажённых изображений вырождается; для анализа устойчивости основным показателем следует считать AUROC.
-- Столбец peak GPU memory не подходит для обоснованных сравнений памяти.
+- Seeds were run across different PyTorch builds, so variation between seeds also reflects environment differences.
+- GPU information is missing for six runs; their execution times should not be directly compared with GPU runs.
+- Image F1 becomes degenerate for many corrupted images; AUROC is the primary metric for robustness analysis.
+- Peak GPU memory values are not suitable for reliable memory comparisons.
 
-Подробности приведены в [аудите результатов](docs/results_audit.md).
+See the [results audit](docs/results_audit.md) for details.
 
-## Запуск Streamlit локально
+## Run the dashboard locally
 
-Из корневой папки репозитория:
+From the repository root:
 
 ```bash
 pip install -r dashboard/requirements.txt
 streamlit run dashboard/streamlit_app.py
 ```
 
-Сводные вкладки используют `results/raw_metrics.csv`. Для Inspection требуется совместимый demo checkpoint, который в текущей конфигурации размещён в корне репозитория как `model.ckpt`.
+The summary tabs use `results/raw_metrics.csv`. The Inspection tab requires a compatible demo checkpoint, configured in the current deployment as `model.ckpt` in the repository root.
 
-## Тесты
+## Tests
 
-Для запуска:
+Install the project dependencies and run:
 
 ```bash
 pip install -r requirements.txt
 pytest -q
 ```
 
-В репозитории зафиксирован предыдущий успешный запуск набора из 33 тестов. Перед новым релизом рекомендуется выполнить тесты повторно.
+A previous successful test run included 33 tests. Re-run the test suite to verify the current environment before making changes or releases.
 
-## Повторный запуск экспериментов и аудит
+## Re-running experiments and auditing results
 
-Откройте `notebooks/01_experiments_colab.ipynb` в Google Colab. Аудит можно пересоздать командой:
+Open `notebooks/01_experiments_colab.ipynb` in Google Colab. The results audit can be regenerated with:
 
 ```bash
 python scripts/audit_results.py --results results --out docs/results_audit.md
 ```
 
-## Датасет и лицензирование
+## Dataset and licensing
 
-MVTec AD распространяется компанией MVTec Software GmbH на собственных условиях. Получайте датасет из авторизованного источника и соблюдайте его условия. Полный датасет в этот репозиторий не включён.
+MVTec AD is distributed by MVTec Software GmbH under its own terms. Obtain the dataset from an authorized source and comply with its conditions. The full dataset is not included in this repository.
 
-Лицензия на код проекта пока не выбрана. До добавления лицензии не следует считать репозиторий распространяемым на условиях какой-либо open-source лицензии.
+A license for this project's code has not yet been selected. Until a license is added, the repository should not be treated as being distributed under an open-source license.
