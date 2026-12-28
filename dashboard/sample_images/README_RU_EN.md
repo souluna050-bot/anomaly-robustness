@@ -1,15 +1,12 @@
-# Тестовые изображения bottle / Bottle test images
+# Bottle sample images
 
-Набор предназначен для демонстрации вкладки **Inspection** в Streamlit.
+This sample set provides example inputs for the Streamlit **Inspection** tab.
 
-## Состав
-- `normal/007.png` — бутылка без видимой аномалии (Normal).
-- `anomaly/010.png` — бутылка с видимой аномалией (Anomaly).
+## Contents
 
-Загрузите изображение из нужной папки во вкладке **Inspection** и запустите анализ.
+- `normal/007.png` — a bottle image without a visible anomaly (Normal).
+- `anomaly/010.png` — a bottle image with a visible anomaly (Anomaly).
 
-Важно: изображения предоставлены как отдельные примеры, не использовавшиеся при обучении модели, согласно информации пользователя. Результат зависит от выбранного checkpoint и условий съёмки.
+Download an image, upload it in the **Inspection** tab, and run the analysis. The application does not load these files automatically.
 
----
-
-This sample set is intended for the Streamlit **Inspection** tab. Upload an image from the relevant folder and run inference. The samples were supplied as not used for model training, according to the user's information.
+According to the information provided with the samples, these images were not used to train the model. Results depend on the selected checkpoint and image acquisition conditions.
