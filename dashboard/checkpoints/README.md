@@ -1,10 +1,10 @@
 # Demo checkpoint
 
-The active Streamlit application reads the compatible bottle demo checkpoint from the repository root:
+The active Streamlit application uses the compatible bottle demo checkpoint configured as:
 
 `model.ckpt`
 
-The checkpoint is used only by the **Inspection** tab. The hosted Streamlit application already has it configured, so a commission member using the hosted application does not need to upload a checkpoint.
+The checkpoint is used by the **Inspection** tab. The hosted Streamlit application has it configured, so users of the hosted application do not need to upload a checkpoint.
 
 The demo model is specific to the MVTec AD **bottle** category:
 
@@ -16,6 +16,6 @@ The demo model is specific to the MVTec AD **bottle** category:
 | Nearest neighbors | 9 |
 | Training category | bottle |
 
-This demo checkpoint is separate from the configurations used to produce the experiment tables (which include WideResNet-50 and different coreset ratios). Its anomaly score is not a probability and should not be compared directly with the experiment-table metrics.
+This demo checkpoint is separate from the configurations used to produce the experimental result tables, which include WideResNet-50 and different coreset ratios. Its anomaly score is not a probability and should not be compared directly with the experiment-table metrics.
 
 Do not upload or replace the checkpoint unless you have verified that it matches the architecture and configuration in `dashboard/streamlit_app.py`.
