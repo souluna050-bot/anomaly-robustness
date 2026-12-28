@@ -1,17 +1,21 @@
 # Demo checkpoint
 
-`patchcore_bottle_demo.ckpt` (about 11 MB) is the checkpoint used by the **Inspection** tab only.
-Copy your file here under this exact name (the file that Anomalib wrote to
-`.../Patchcore/MVTecAD/bottle/v1/weights/lightning/model.ckpt`).
+The active Streamlit application reads the compatible bottle demo checkpoint from the repository root:
 
-It is **not** the configuration used for the experiment tables:
+`model.ckpt`
 
-| | Demo checkpoint (Inspection tab) | Experiments (other tabs) |
-|---|---|---|
-| Backbone | ResNet-18, layers 2 and 3 | WideResNet-50, layers 2 and 3 |
-| Coreset ratio | 0.1% | 10% by default (1% and 25% in the coreset stage) |
-| Trained on | bottle, on CPU | GPU runs |
+The checkpoint is used only by the **Inspection** tab. The hosted Streamlit application already has it configured, so a commission member using the hosted application does not need to upload a checkpoint.
 
-The lightweight setup keeps the file small enough for GitHub. Its anomaly scores are
-normalized model scores (threshold 0.5), not probabilities, and are not the numbers
-reported in the tables.
+The demo model is specific to the MVTec AD **bottle** category:
+
+| Setting | Demo checkpoint |
+|---|---|
+| Backbone | ResNet-18 |
+| Feature layers | layer2 and layer3 |
+| Coreset sampling ratio | 0.1% |
+| Nearest neighbors | 9 |
+| Training category | bottle |
+
+This demo checkpoint is separate from the configurations used to produce the experiment tables (which include WideResNet-50 and different coreset ratios). Its anomaly score is not a probability and should not be compared directly with the experiment-table metrics.
+
+Do not upload or replace the checkpoint unless you have verified that it matches the architecture and configuration in `dashboard/streamlit_app.py`.
