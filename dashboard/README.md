@@ -1,21 +1,33 @@
-# Gradio dashboard
+# Streamlit dashboard
 
-Run from the repository root. First decompress the included summary table:
+The primary hosted application is **Streamlit**:
+
+https://anomaly-robustness.streamlit.app/
+
+Run locally from the repository root:
 
 ```bash
-gzip -dk results/summary_metrics.csv.gz
 pip install -r dashboard/requirements.txt
-python dashboard/app.py
+streamlit run dashboard/streamlit_app.py
 ```
 
-The app reads `results/summary_metrics.csv` by default. You can override the paths:
+## Tabs
 
-- `AD_RESULTS_DIR`: directory containing `summary_metrics.csv`
-- `AD_CHECKPOINT`: path to the bottle demo PatchCore checkpoint
-- `MVTEC_ROOT`: directory containing MVTec AD categories
-- `AD_SHARE=1`: enable a public Gradio share link
+- **Inspection** runs the bottle-only PatchCore demo checkpoint and displays the prediction, anomaly score, anomaly map, and overlay.
+- **Model Comparison**, **Robustness**, **Few-Shot**, and **Coreset** visualize the experiment metrics.
 
-The Model Comparison, Robustness, Few-Shot, and Coreset tabs only need the result CSV.
-The Inspection tab additionally needs the bottle test images and the compatible checkpoint
-described in [`checkpoints/README.md`](checkpoints/README.md). These files are not included
-in the public repository.
+## Inspection requirements
+
+The current Streamlit app loads the compatible demo checkpoint from the repository root (`model.ckpt`). The hosted app already has the checkpoint configured; users of the hosted app do not need to upload a checkpoint.
+
+The demo checkpoint is trained for the MVTec AD **bottle** category only. Its configuration is ResNet-18, layers 2 and 3, 0.1% coreset sampling ratio, and 9 nearest neighbors. It is not the same configuration as the experiment tables.
+
+The MVTec dataset is not needed to inspect an uploaded image. For the commission's prepared examples, see [sample_images](sample_images/README_RU_EN.md). Download an example image and upload it in the Inspection tab.
+
+## Results data
+
+The Streamlit app builds its summary directly from `results/raw_metrics.csv`. It does not need you to decompress `summary_metrics.csv.gz`.
+
+## Dependencies
+
+The hosted app uses `dashboard/requirements.txt` and the system packages in the repository's `packages.txt`.
