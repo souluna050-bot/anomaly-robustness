@@ -105,4 +105,8 @@ python scripts/audit_results.py --results results --out docs/results_audit.md
 
 MVTec AD is distributed by MVTec Software GmbH under its own terms. Obtain the dataset from an authorized source and comply with its conditions. The full dataset is not included in this repository.
 
-A license for this project's code has not yet been selected. Until a license is added, the repository should not be treated as being distributed under an open-source license.
+## Project license
+
+This repository is provided under a restrictive, evaluation-only license. You may view, download, and make unmodified copies for personal, non-commercial evaluation, academic review, and educational reference. Modification, derivative works, redistribution, sublicensing, and commercial use are not permitted without prior written permission.
+
+See [LICENSE](LICENSE) for the full terms. This is a custom restrictive license, not an OSI-approved open-source license. Third-party software, datasets, models, and other materials remain subject to their own terms.
